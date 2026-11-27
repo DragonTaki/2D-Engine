@@ -3,14 +3,15 @@
 // Do not distribute or modify
 // Author: DragonTaki (https://github.com/DragonTaki)
 // Create Date: 2026/10/02
-// Update Date: 2026/10/12
-// Version: v1.1
+// Update Date: 2026/10/14
+// Version: v1.2
 /* ----- ----- ----- ----- */
 
 using System;
 using System.Drawing;
 
 using Engine.Platform;
+using Engine.Styles;
 using Engine.UI.Constants.Components;
 using Engine.UI.Core.Elements;
 using Engine.UI.Core.Handlers;
@@ -59,7 +60,10 @@ namespace Engine.UI.Core.Renderers
                 return;
 
             var box = element.IsFocused ? (style.FocusedBox ?? style.Box) : style.Box;
-            box?.Draw(g, bounds);
+            if (box is DesignSurface design)
+                design.DrawSurface(g, bounds, element.IsEnabled);
+            else
+                box?.Draw(g, bounds);
 
             var font = element.Font;
             if (font == null)

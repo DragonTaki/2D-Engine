@@ -3,8 +3,8 @@
 // Do not distribute or modify
 // Author: DragonTaki (https://github.com/DragonTaki)
 // Create Date: 2026/10/12
-// Update Date: 2026/10/12
-// Version: v1.0
+// Update Date: 2026/10/15
+// Version: v1.2
 /* ----- ----- ----- ----- */
 
 using System;
@@ -39,6 +39,8 @@ namespace Engine.UiGallery.UI
         private readonly List<(ComponentKind Kind, UIStyledButton Button)> _tabs = new();
         private readonly IFont _font;
         private readonly IFont _nameFont;
+        private ComponentKind _selectedKind;
+        private Color? _accent;
         private bool _enabled = true;
         private bool _light;
         private UIStyledButton _pressed;
@@ -74,13 +76,22 @@ namespace Engine.UiGallery.UI
             Place(background, 588f, 16f, 230f, 40f);
             AddChild(background);
             Label(this, "點擊、切換或輸入以檢視狀態", 835f, 16f, 415f, 40f);
+            Button(this, "Default", () => Recolor(null), 300f, 72f, 100f, 36f);
+            for (int swatchIndex = 0; swatchIndex < DesignStyles.PreviewAccents.Length; swatchIndex++)
+            {
+                var accent = DesignStyles.PreviewAccents[swatchIndex];
+                var swatch = Button(this, string.Empty, () => Recolor(accent), 416f + swatchIndex * 66f, 72f, 54f, 36f);
+                swatch.Style = new StatefulButtonStyle { CornerRadius = 0f, FillColor = accent,
+                    HoverColor = DesignSurface.Mix(accent, Color.White, 0.25f),
+                    PressedColor = DesignSurface.Mix(accent, Color.Black, 0.25f), BorderColor = Color.White, BorderWidth = 1f };
+            }
             _scroll = new GalleryScrollContainer(scroll);
             var handler = new UIScrollContainerHandler();
             var renderer = new UIScrollContainerRenderer();
             handler.Init(factory, _scroll);
             renderer.Init(_scroll);
             _scroll.Init(factory, handler, renderer);
-            Place(_scroll, 290f, 76f, 970f, 700f);
+            Place(_scroll, 290f, 128f, 970f, 648f);
             AddChild(_scroll);
             Select(ComponentKind.Button);
         }
@@ -138,8 +149,17 @@ namespace Engine.UiGallery.UI
             return button;
         }
 
+        private void Recolor(Color? accent)
+        {
+            _accent = accent;
+            float scrollY = _scroll.ScrollY;
+            Select(_selectedKind);
+            _scroll.ScrollY = scrollY;
+        }
+
         private void Select(ComponentKind kind)
         {
+            _selectedKind = kind;
             foreach (var child in _scroll.Children.ToArray()) child.Dispose();
             foreach (var resource in _sampleResources) resource.Dispose();
             _sampleResources.Clear();
@@ -161,7 +181,10 @@ namespace Engine.UiGallery.UI
                 Place(card, index % 3 * 320f, index / 3 * (height + 16f), 306f, height);
                 _scroll.AddChild(card);
                 _cards.Add(card);
-                object style = entry.Factory();
+                object style = entry.Create(_accent);
+                card.Accent = _accent ?? DesignStyles.DefaultAccent;
+                card.SampleFont = _font;
+                PrepareDefaultPreview(style, entry.Name);
                 if (style is IDisposable owned) OwnSample(owned);
                 if (frame)
                 {
@@ -184,6 +207,25 @@ namespace Engine.UiGallery.UI
             SetEnabled(_enabled);
             UpdateNames();
             PerformLayout();
+        }
+
+        private void PrepareDefaultPreview(object style, string name)
+        {
+            var accent = _accent ?? DesignStyles.DefaultAccent;
+            if (name.EndsWith("/SingleBorderRoundedDefault", StringComparison.Ordinal) && style is SingleBorderRoundedStyle single)
+                single.BorderStyle = new BorderStyle { Color = accent, Width = 1f };
+            else if (name.EndsWith("/DoubleBorderRoundedDefault", StringComparison.Ordinal) && style is DoubleBorderRoundedStyle doubleBorder)
+            {
+                doubleBorder.OuterBorder = new BorderStyle { Color = accent, Width = 1f };
+                doubleBorder.InnerBorder = new BorderStyle { Color = accent, Width = 1f };
+            }
+            else if (name.EndsWith("/InwardCornerDefault", StringComparison.Ordinal) && style is InwardCornerDialogStyle inward)
+                inward.BorderStyle = new BorderStyle { Color = accent, Width = 1f };
+            else if (name.EndsWith("/BorderDefault", StringComparison.Ordinal) && style is BorderStyle border)
+            {
+                border.Color = accent;
+                border.Width = 1f;
+            }
         }
 
         private void PrepareBox(object style)
@@ -224,6 +266,7 @@ namespace Engine.UiGallery.UI
                 case ComponentKind.Label:
                     var label = Label(card, "文字樣式範例", 12f, 36f, 282f, 72f);
                     var typography = (LabelStyle)style;
+                    label.BackgroundDesign = typography.BackgroundDesign;
                     label.Font = OwnSample(typography.CreateFont());
                     label.ForeColor = typography.TextColor;
                     label.TextAlign = typography.Alignment;

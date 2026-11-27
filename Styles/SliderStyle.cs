@@ -3,8 +3,8 @@
 // Do not distribute or modify
 // Author: DragonTaki (https://github.com/DragonTaki)
 // Create Date: 2026/10/02
-// Update Date: 2026/10/02
-// Version: v1.0
+// Update Date: 2026/10/14
+// Version: v1.1
 /* ----- ----- ----- ----- */
 
 using System.Drawing;
@@ -18,6 +18,10 @@ namespace Engine.Styles
     public class SliderStyle
     {
         /// <summary>Fill of the track (the part right of the knob).</summary>
+        public DesignSurface TrackDesign { get; set; }
+        public DesignSurface FillDesign { get; set; }
+        public DesignSurface KnobDesign { get; set; }
+
         public Color TrackColor { get; set; }
 
         /// <summary>Fill of the track's part left of the knob (min to the value).</summary>

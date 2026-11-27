@@ -3,8 +3,8 @@
 // Do not distribute or modify
 // Author: DragonTaki (https://github.com/DragonTaki)
 // Create Date: 2026/10/02
-// Update Date: 2026/10/02
-// Version: v1.0
+// Update Date: 2026/10/14
+// Version: v1.1
 /* ----- ----- ----- ----- */
 
 using System.Drawing;
@@ -18,6 +18,9 @@ namespace Engine.Styles
     public class ToggleSwitchStyle
     {
         /// <summary>Track fill while the switch is on.</summary>
+        public DesignSurface TrackDesign { get; set; }
+        public DesignSurface KnobDesign { get; set; }
+
         public Color TrackOnColor { get; set; }
 
         /// <summary>Track fill while the switch is off.</summary>

@@ -3,8 +3,8 @@
 // Do not distribute or modify
 // Author: DragonTaki (https://github.com/DragonTaki)
 // Create Date: 2026/10/02
-// Update Date: 2026/10/02
-// Version: v1.0
+// Update Date: 2026/10/14
+// Version: v1.1
 /* ----- ----- ----- ----- */
 
 using System;
@@ -39,6 +39,9 @@ namespace Engine.UI.Core.Renderers
             // Track: a rounded rectangle whose corner radius is half its height (a pill),
             // inset by half the outline so the outline stays inside the bounds.
             var track = bounds.Inset(style.BorderWidth / 2f);
+            if (style.TrackDesign != null)
+                style.TrackDesign.DrawSurface(g, track, element.IsEnabled, active: element.IsOn);
+            else
             using (var path = RoundedRectPath.Create(track.Width, track.Height, track.Height / 2f))
             using (var matrix = GraphicsBackend.Factory.CreateMatrix())
             {
@@ -66,7 +69,10 @@ namespace Engine.UI.Core.Renderers
             float y = bounds.Y + style.KnobInset;
 
             using var knobBrush = GraphicsBackend.Factory.CreateSolidBrush(Fade(style.KnobColor, opacity));
-            g.FillEllipse(knobBrush, x, y, diameter, diameter);
+            if (style.KnobDesign != null)
+                style.KnobDesign.DrawSurface(g, new Engine.Geometry.LayoutF(x, y, diameter, diameter), element.IsEnabled);
+            else
+                g.FillEllipse(knobBrush, x, y, diameter, diameter);
         }
 
         /// <summary><paramref name="color"/> with its alpha multiplied by <paramref name="opacity"/>.</summary>

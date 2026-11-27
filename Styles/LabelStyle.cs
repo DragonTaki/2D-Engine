@@ -3,8 +3,8 @@
 // Do not distribute or modify
 // Author: DragonTaki (https://github.com/DragonTaki)
 // Create Date: 2026/10/12
-// Update Date: 2026/10/12
-// Version: v1.0
+// Update Date: 2026/10/14
+// Version: v1.1
 /* ----- ----- ----- ----- */
 
 using System.Drawing;
@@ -18,6 +18,8 @@ namespace Engine.Styles
     {
         public float FontSize { get; set; } = 10f;
         public FontStyleFlags FontWeight { get; set; } = FontStyleFlags.Regular;
+        public DesignSurface BackgroundDesign { get; set; }
+
         public Color TextColor { get; set; } = Color.Black;
         public ContentAlign Alignment { get; set; } = ContentAlign.MiddleCenter;
 

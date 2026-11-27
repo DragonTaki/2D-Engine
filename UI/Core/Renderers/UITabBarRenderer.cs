@@ -3,8 +3,8 @@
 // Do not distribute or modify
 // Author: DragonTaki (https://github.com/DragonTaki)
 // Create Date: 2026/10/02
-// Update Date: 2026/10/02
-// Version: v1.0
+// Update Date: 2026/10/14
+// Version: v1.1
 /* ----- ----- ----- ----- */
 
 using Engine.Platform;
@@ -36,7 +36,11 @@ namespace Engine.UI.Core.Renderers
                 if (bounds.Width <= 0f || bounds.Height <= 0f)
                     continue;
 
-                (i == element.SelectedIndex ? selectedStyle : tabStyle)?.Draw(g, element.Tabs[i], bounds);
+                var current = i == element.SelectedIndex ? selectedStyle : tabStyle;
+                if (current is DesignSurface design)
+                    design.Draw(g, element.Tabs[i], bounds, new ButtonVisualState(element.IsEnabled, false, false));
+                else
+                    current?.Draw(g, element.Tabs[i], bounds);
             }
 
             if (element.SelectedIndex < 0 || style.IndicatorHeight <= 0f)
@@ -47,7 +51,8 @@ namespace Engine.UI.Core.Renderers
             if (indicator.Width <= 0f)
                 return;
 
-            using var brush = GraphicsBackend.Factory.CreateSolidBrush(style.IndicatorColor);
+            using var brush = GraphicsBackend.Factory.CreateSolidBrush(style.SelectedTabStyle is DesignSurface && !element.IsEnabled
+                ? System.Drawing.Color.FromArgb(100, style.IndicatorColor) : style.IndicatorColor);
             g.FillRectangle(brush, indicator.X, selected.Y + selected.Height - style.IndicatorHeight,
                 indicator.Width, style.IndicatorHeight);
         }

@@ -3,8 +3,8 @@
 // Do not distribute or modify
 // Author: DragonTaki (https://github.com/DragonTaki)
 // Create Date: 2026/10/02
-// Update Date: 2026/10/02
-// Version: v1.0
+// Update Date: 2026/10/14
+// Version: v1.1
 /* ----- ----- ----- ----- */
 
 using System;
@@ -47,8 +47,13 @@ namespace Engine.UI.Core.Renderers
             float trackHeight = Math.Max(0f, style.TrackHeight);
             if (trackHeight > 0f && width > 0f)
             {
-                FillPill(g, left, centerY - trackHeight / 2f, width, trackHeight, Fade(style.TrackColor, opacity));
-                if (knobX > left)
+                if (style.TrackDesign != null)
+                    style.TrackDesign.DrawSurface(g, new Engine.Geometry.LayoutF(left, centerY - trackHeight / 2f, width, trackHeight), element.IsEnabled);
+                else
+                    FillPill(g, left, centerY - trackHeight / 2f, width, trackHeight, Fade(style.TrackColor, opacity));
+                if (knobX > left && style.FillDesign != null)
+                    style.FillDesign.DrawSurface(g, new Engine.Geometry.LayoutF(left, centerY - trackHeight / 2f, knobX - left, trackHeight), element.IsEnabled);
+                else if (knobX > left)
                     FillPill(g, left, centerY - trackHeight / 2f, knobX - left, trackHeight, Fade(style.FillColor, opacity));
             }
 
@@ -57,8 +62,11 @@ namespace Engine.UI.Core.Renderers
             if (diameter > 0f)
             {
                 using var knobBrush = GraphicsBackend.Factory.CreateSolidBrush(Fade(style.KnobColor, opacity));
-                g.FillEllipse(knobBrush, knobX - diameter / 2f, centerY - diameter / 2f, diameter, diameter);
-                if (style.KnobBorderWidth > 0f)
+                if (style.KnobDesign != null)
+                    style.KnobDesign.DrawSurface(g, new Engine.Geometry.LayoutF(knobX - diameter / 2f, centerY - diameter / 2f, diameter, diameter), element.IsEnabled);
+                else
+                    g.FillEllipse(knobBrush, knobX - diameter / 2f, centerY - diameter / 2f, diameter, diameter);
+                if (style.KnobBorderWidth > 0f && style.KnobDesign == null)
                 {
                     float inset = style.KnobBorderWidth / 2f;
                     using var pen = GraphicsBackend.Factory.CreatePen(Fade(style.KnobBorderColor, opacity), style.KnobBorderWidth);

@@ -3,8 +3,8 @@
 // Do not distribute or modify
 // Author: DragonTaki (https://github.com/DragonTaki)
 // Create Date: 2025/05/14
-// Update Date: 2026/10/13
-// Version: v1.10
+// Update Date: 2026/10/14
+// Version: v1.11
 /* ----- ----- ----- ----- */
 
 using System;
@@ -252,6 +252,9 @@ namespace Engine.UI.Core.Elements
         /// </remarks>
         public float OverscrollLimit { get; set; } = 40.0f;
 
+        /// <summary>Allows pulling past the content edges; disable for a hard scrolling boundary.</summary>
+        public bool AllowOverscroll { get; set; } = true;
+
         /// <summary>
         /// Scroll offset at which content bottom meets the viewport bottom (0 if it fits).
         /// ScrollY between this and 0 is the normal, non-overscrolled range.
@@ -270,8 +273,8 @@ namespace Engine.UI.Core.Elements
         /// </summary>
         public void ClampToOverscrollRange()
         {
-            float min = -ContentHeight;
-            float max = Size.Y;
+            float min = AllowOverscroll ? -ContentHeight : MinNormalScrollY;
+            float max = AllowOverscroll ? Size.Y : 0f;
             if (ScrollY < min)
                 ScrollY = min;
             else if (ScrollY > max)
@@ -301,6 +304,7 @@ namespace Engine.UI.Core.Elements
             get => Physics.Position.Current.Y - Physics.Position.Base.Y;
             set
             {
+                if (!AllowOverscroll) value = Math.Clamp(value, MinNormalScrollY, 0f);
                 Physics.Position.Current = new Vector2F(
                     Physics.Position.Current.X,  // X axis unchanged
                     Physics.Position.Base.Y + value
@@ -411,7 +415,8 @@ namespace Engine.UI.Core.Elements
                 OnPress = () => ScrollHandler?.StopInertia(),
                 // In-range wheel motion is eased; overscroll displaces the same position as a drag.
                 ClampWheelOffset = (offset, change) =>
-                    Wheel.Push(offset, change, ContentHeight, Size.Y)
+                    Wheel.Push(offset, change, ContentHeight, Size.Y, AllowOverscroll),
+                ClampDragOffset = offset => AllowOverscroll ? offset : Math.Clamp(offset, MinNormalScrollY, 0f)
             });
 
             Physics.Movement.CanSpring = true;

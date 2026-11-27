@@ -3,8 +3,8 @@
 // Do not distribute or modify
 // Author: DragonTaki (https://github.com/DragonTaki)
 // Create Date: 2025/10/27
-// Update Date: 2026/10/13
-// Version: v1.4
+// Update Date: 2026/10/14
+// Version: v1.5
 /* ----- ----- ----- ----- */
 
 using System;
@@ -50,7 +50,10 @@ namespace Engine.UI.Core.Handlers
                 return false;
 
             float dt = GlobalTime.Timer.DeltaTimeInSeconds;
-            ScrollContainer.ScrollY += _inertiaVelocityY * dt;
+            float next = ScrollContainer.ScrollY + _inertiaVelocityY * dt;
+            ScrollContainer.ScrollY = next;
+            if (!ScrollContainer.AllowOverscroll && ScrollContainer.ScrollY != next)
+                _inertiaVelocityY = 0f;
 
             bool overscrolled = ScrollContainer.ScrollY > 0f || ScrollContainer.ScrollY < ScrollContainer.MinNormalScrollY;
             float tau = overscrolled ? InertiaTimeConstant / OverscrollInertiaDecayFactor : InertiaTimeConstant;
@@ -169,6 +172,15 @@ namespace Engine.UI.Core.Handlers
             {
                 if (offset != ScrollContainer.ScrollY)
                     ScrollContainer.ScrollY = offset;
+                Element.Physics.Position.HasTarget = false;
+                Element.Physics.Velocity.Current = Vector2F.Zero;
+                Element.Physics.Acceleration.Current = Vector2F.Zero;
+                Element.Physics.Acceleration.Target = Vector2F.Zero;
+                return;
+            }
+
+            if (!ScrollContainer.AllowOverscroll)
+            {
                 Element.Physics.Position.HasTarget = false;
                 Element.Physics.Velocity.Current = Vector2F.Zero;
                 Element.Physics.Acceleration.Current = Vector2F.Zero;

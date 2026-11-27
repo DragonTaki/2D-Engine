@@ -3,8 +3,8 @@
 // Do not distribute or modify
 // Author: DragonTaki (https://github.com/DragonTaki)
 // Create Date: 2026/10/12
-// Update Date: 2026/10/12
-// Version: v1.0
+// Update Date: 2026/10/14
+// Version: v1.1
 /* ----- ----- ----- ----- */
 
 using System.Drawing;
@@ -14,6 +14,8 @@ namespace Engine.Styles
     /// <summary>Colours and dimensions of a checkbox and its right-hand label.</summary>
     public class CheckboxStyle
     {
+        public DesignSurface BoxDesign { get; set; }
+
         public Color CheckedColor { get; set; } = Color.FromArgb(76, 175, 80);
         public Color UncheckedColor { get; set; } = Color.FromArgb(158, 158, 158);
         public Color BorderColor { get; set; } = Color.Gray;

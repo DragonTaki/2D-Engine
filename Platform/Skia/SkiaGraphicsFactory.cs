@@ -4,7 +4,7 @@
 // Author: DragonTaki (https://github.com/DragonTaki)
 // Create Date: 2026/09/24
 // Update Date: 2026/10/01
-// Version: v1.0
+// Version: v1.1
 /* ----- ----- ----- ----- */
 
 using System;
@@ -49,7 +49,9 @@ namespace Engine.Platform.Skia
         private static (SKPoint, SKPoint) GradientEndpoints(RectangleF bounds, GradientDirection direction) =>
             direction == GradientDirection.Horizontal
                 ? (new SKPoint(bounds.Left, bounds.Top), new SKPoint(bounds.Right, bounds.Top))
-                : (new SKPoint(bounds.Left, bounds.Top), new SKPoint(bounds.Left, bounds.Bottom));
+                : direction == GradientDirection.Diagonal
+                    ? (new SKPoint(bounds.Left, bounds.Top), new SKPoint(bounds.Right, bounds.Bottom))
+                    : (new SKPoint(bounds.Left, bounds.Top), new SKPoint(bounds.Left, bounds.Bottom));
 
         public IPen CreatePen(Color color, float width) =>
             new SkiaPen(new SKPaint { Color = ToSKColor(color), Style = SKPaintStyle.Stroke, StrokeWidth = width, IsAntialias = true });

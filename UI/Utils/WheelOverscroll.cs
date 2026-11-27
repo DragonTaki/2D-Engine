@@ -3,8 +3,8 @@
 // Do not distribute or modify
 // Author: DragonTaki (https://github.com/DragonTaki)
 // Create Date: 2026/10/12
-// Update Date: 2026/10/13
-// Version: v2.1
+// Update Date: 2026/10/14
+// Version: v2.2
 /* ----- ----- ----- ----- */
 
 using System;
@@ -34,11 +34,11 @@ namespace Engine.UI.Utils
         public float Target => _target;
 
         /// <summary>Returns the displacement to apply now, preserving easing only inside the normal range.</summary>
-        public float Push(float currentOffset, float change, float contentHeight, float viewportHeight)
+        public float Push(float currentOffset, float change, float contentHeight, float viewportHeight, bool allowOverscroll = true)
         {
             float min = Math.Min(0f, viewportHeight - contentHeight);
             float from = _owns && !_overscrolled ? _target : currentOffset;
-            float next = Math.Clamp(from + change, -contentHeight, viewportHeight);
+            float next = Math.Clamp(from + change, allowOverscroll ? -contentHeight : min, allowOverscroll ? viewportHeight : 0f);
             _owns = true;
             if (currentOffset > 0f || currentOffset < min || next > 0f || next < min)
             {

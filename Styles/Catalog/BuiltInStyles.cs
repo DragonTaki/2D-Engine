@@ -3,8 +3,8 @@
 // Do not distribute or modify
 // Author: DragonTaki (https://github.com/DragonTaki)
 // Create Date: 2026/10/12
-// Update Date: 2026/10/12
-// Version: v1.0
+// Update Date: 2026/10/14
+// Version: v1.1
 /* ----- ----- ----- ----- */
 
 using System;
@@ -79,6 +79,7 @@ namespace Engine.Styles.Catalog
             }
             foreach (var name in new[] { "FineLine", "BoldTrack", "AmberRing", "CompactMint", "SoftViolet" })
                 Add(ComponentKind.Slider, name, () => ExampleStyles.Slider(name));
+            DesignStyles.Register(catalog);
             foreach (var name in new[] { "Underline", "Pills", "Segmented", "Outline", "Tiles" })
                 Add(ComponentKind.TabBar, name, () => ExampleStyles.Tabs(name));
         }

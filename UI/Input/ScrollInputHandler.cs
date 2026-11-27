@@ -3,8 +3,8 @@
 // Do not distribute or modify
 // Author: DragonTaki (https://github.com/DragonTaki)
 // Create Date: 2025/05/15
-// Update Date: 2026/10/12
-// Version: v1.4
+// Update Date: 2026/10/14
+// Version: v1.5
 /* ----- ----- ----- ----- */
 
 using System;
@@ -339,6 +339,11 @@ namespace Engine.UI.Input
 
             float dx = b.AllowDragX ? delta.X : 0;
             float dy = b.AllowDragY ? delta.Y : 0;
+            if (b.ClampDragOffset != null)
+            {
+                float current = _activeTarget.Physics.Position.Current.Y - _activeTarget.Physics.Position.Base.Y;
+                dy = b.ClampDragOffset(current + dy) - current;
+            }
 
             // Apply delta directly to Physics position
             _activeTarget.Physics.Position.Current += new Vector2F(dx, dy);
@@ -446,6 +451,9 @@ namespace Engine.UI.Input
             /// target of its own returns the current offset); null applies the change unbounded.
             /// </summary>
             public Func<float, float, float> ClampWheelOffset { get; set; }
+
+            /// <summary>Constrains the proposed vertical drag offset; null leaves it unbounded.</summary>
+            public Func<float, float> ClampDragOffset { get; set; }
         }
 
         #endregion

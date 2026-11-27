@@ -3,8 +3,8 @@
 // Do not distribute or modify
 // Author: DragonTaki (https://github.com/DragonTaki)
 // Create Date: 2025/10/27
-// Update Date: 2026/10/13
-// Version: v2.5
+// Update Date: 2026/10/15
+// Version: v2.6
 /* ----- ----- ----- ----- */
 
 using System;
@@ -137,7 +137,8 @@ namespace Engine.UI.Core.Renderers
             {
                 RectangleF rect = element.GetCurrentAbsoluteBounds();
 
-                var background = Label.BackgroundProvider?.Invoke(rect);
+                element.BackgroundDesign?.DrawSurface(g, rect, element.IsEnabled);
+                var background = element.BackgroundDesign == null ? Label.BackgroundProvider?.Invoke(rect) : null;
                 if (background.HasValue)
                 {
                     using var brush = GraphicsBackend.Factory.CreateSolidBrush(background.Value);

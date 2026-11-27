@@ -3,8 +3,8 @@
 // Do not distribute or modify
 // Author: DragonTaki (https://github.com/DragonTaki)
 // Create Date: 2026/09/23
-// Update Date: 2026/09/23
-// Version: v1.0
+// Update Date: 2026/10/14
+// Version: v1.1
 /* ----- ----- ----- ----- */
 
 using System;
@@ -30,13 +30,15 @@ namespace Engine.Platform.WinForms
 
         public IBrush CreateLinearGradientBrush(RectangleF bounds, Color start, Color end, GradientDirection direction)
         {
-            var mode = direction == GradientDirection.Horizontal ? LinearGradientMode.Horizontal : LinearGradientMode.Vertical;
+            var mode = direction == GradientDirection.Horizontal ? LinearGradientMode.Horizontal
+                : direction == GradientDirection.Diagonal ? LinearGradientMode.ForwardDiagonal : LinearGradientMode.Vertical;
             return new WinFormsBrush(new LinearGradientBrush(bounds, start, end, mode));
         }
 
         public IBrush CreateLinearGradientBrush(RectangleF bounds, GradientDirection direction, (float position, Color color)[] stops)
         {
-            var mode = direction == GradientDirection.Horizontal ? LinearGradientMode.Horizontal : LinearGradientMode.Vertical;
+            var mode = direction == GradientDirection.Horizontal ? LinearGradientMode.Horizontal
+                : direction == GradientDirection.Diagonal ? LinearGradientMode.ForwardDiagonal : LinearGradientMode.Vertical;
             var brush = new LinearGradientBrush(bounds, Color.Empty, Color.Empty, mode);
             brush.InterpolationColors = new ColorBlend
             {

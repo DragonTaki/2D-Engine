@@ -3,8 +3,8 @@
 // Do not distribute or modify
 // Author: DragonTaki (https://github.com/DragonTaki)
 // Create Date: 2026/10/12
-// Update Date: 2026/10/12
-// Version: v1.0
+// Update Date: 2026/10/14
+// Version: v1.1
 /* ----- ----- ----- ----- */
 
 using System;
@@ -34,8 +34,12 @@ namespace Engine.UI.Core.Renderers
             var box = new RectangleF(bounds.X + border / 2f, bounds.Y + (bounds.Height - side) / 2f + border / 2f,
                 side - border, side - border);
             using var fill = GraphicsBackend.Factory.CreateSolidBrush(Fade(element.IsChecked ? style.CheckedColor : style.UncheckedColor, opacity));
-            g.FillRectangle(fill, box);
-            if (border > 0f)
+            if (style.BoxDesign != null)
+                (element.IsFocused ? style.BoxDesign.WithAccent(style.FocusColor) : style.BoxDesign).DrawSurface(g,
+                    new Engine.Geometry.LayoutF(box.Location, box.Size), element.IsEnabled, active: element.IsChecked);
+            else
+                g.FillRectangle(fill, box);
+            if (border > 0f && style.BoxDesign == null)
             {
                 using var pen = GraphicsBackend.Factory.CreatePen(Fade(element.IsFocused ? style.FocusColor : style.BorderColor, opacity), border);
                 g.DrawRectangle(pen, box);

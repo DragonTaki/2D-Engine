@@ -3,8 +3,8 @@
 // Do not distribute or modify
 // Author: DragonTaki (https://github.com/DragonTaki)
 // Create Date: 2025/05/19
-// Update Date: 2026/10/13
-// Version: v1.8
+// Update Date: 2026/10/15
+// Version: v1.9
 /* ----- ----- ----- ----- */
 
 using System;
@@ -25,6 +25,8 @@ namespace Engine.UI.Core.Elements
     /// </summary>
     public class UILabel : UIElement<UILabel, UILabelHandler, UILabelRenderer>
     {
+        public Engine.Styles.DesignSurface BackgroundDesign { get; set; }
+
         #region Fields
 
         /// <summary>

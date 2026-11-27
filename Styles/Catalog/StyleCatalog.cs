@@ -3,13 +3,14 @@
 // Do not distribute or modify
 // Author: DragonTaki (https://github.com/DragonTaki)
 // Create Date: 2026/10/12
-// Update Date: 2026/10/12
-// Version: v1.0
+// Update Date: 2026/10/14
+// Version: v1.1
 /* ----- ----- ----- ----- */
 
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Drawing;
 
 namespace Engine.Styles.Catalog
 {
@@ -34,6 +35,10 @@ namespace Engine.Styles.Catalog
         public string Name { get; }
         public string Description { get; }
         public Func<object> Factory { get; }
+        internal Func<Color, object> AccentFactory { get; set; }
+        public object Create(Color? accent = null) => accent.HasValue
+            ? AccentFactory != null ? AccentFactory(accent.Value) : StyleRecolor.Create(Factory(), accent.Value)
+            : Factory();
     }
 
     /// <summary>An extensible catalog. Factories run only when a caller requests a style.</summary>
@@ -66,6 +71,14 @@ namespace Engine.Styles.Catalog
             var entry = new StyleEntry(kind, name, factory, description);
             _entries.Add(entry);
             _byKind[kind].Add(entry);
+            return entry;
+        }
+
+        public StyleEntry RegisterAccent(ComponentKind kind, string name, Func<Color, object> factory, string description = null)
+        {
+            ArgumentNullException.ThrowIfNull(factory);
+            var entry = Register(kind, name, () => factory(DesignStyles.DefaultAccent), description);
+            entry.AccentFactory = factory;
             return entry;
         }
 
